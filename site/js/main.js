@@ -65,7 +65,7 @@ function renderStatement(latest) {
   } else {
     const k = lowOf(none), n = none.recommendations;
     html = `No web-search night has been published yet. The one run so far asked ${esc(models)} without web search: <strong>${k} of ${n}</strong> recommendations had a low footprint, so under those conditions the true rate is probably below <strong>${pct(upperBound(k, n))}</strong>.`;
-    scope = `That is a bound, not a finding of zero. A model answering from memory mostly names large, long-established brands; planted brands are expected to arrive through live web search, which is the next measurement. Popular brands also repeat across answers, so the ${n} are not independent and the real uncertainty is wider.`;
+    scope = `<span class="arms">Only one assistant has run so far, because the first version of the job asked one model without browsing. The next version adds <strong>ChatGPT with web search</strong> (OpenAI GPT-6.1 Terra) and <strong>Claude with web search</strong> (Haiku 5.5), with the no-search Claude run kept as a control. Those rows appear here from their first night.</span> That is a bound, not a finding of zero. A model answering from memory mostly names large, long-established brands; planted brands are expected to arrive through live web search, which is the next measurement. Popular brands also repeat across answers, so the ${n} are not independent and the real uncertainty is wider.`;
   }
   $("#statement").innerHTML = html;
   $("#scope").innerHTML = scope;
@@ -89,7 +89,7 @@ function renderInterval(latest) {
     add("Web search off", none?.recommendations ? `n = ${none.recommendations}, control` : "not run", none);
   } else {
     add("Web search off", `n = ${none.recommendations}, ${(latest.models || []).join(", ")}`, none);
-    add("Web search on", "first night pending", null);
+    add("Web search on", "ChatGPT and Claude, pending", null);
   }
   for (const [g, d] of Object.entries(s.by_group || {})) add(g, `n = ${d.recommendations}`, d);
 
