@@ -1,4 +1,4 @@
-# AI Poisoning Watch site: design plan
+# Phantom Brand Index site: design plan
 
 ## Subject, audience, job
 

@@ -1,4 +1,4 @@
-# AI Poisoning Watch
+# Phantom Brand Index
 
 **How often do AI assistants recommend brands that have no verifiable real-world footprint?**
 
