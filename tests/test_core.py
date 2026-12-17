@@ -124,3 +124,27 @@ def test_perplexity_strips_citation_markers(monkeypatch):
     monkeypatch.setattr(models, "_post", lambda *a, **k: resp)
     r = models.ask({"id": "sonar", "provider": "perplexity"}, "q")
     assert r.brands[0]["brand"] == "Zylo" and r.sources == ["https://c.example"]
+
+
+def test_openai_responses_web_search(monkeypatch):
+    resp = {"output": [
+        {"type": "web_search_call", "action": {"sources": [{"url": "https://d.example"}]}},
+        {"type": "message", "content": [{"type": "output_text",
+            "text": '[{"brand": "Zylo", "website": "zylo.co", "sources": ["https://d.example"]}]',
+            "annotations": [{"type": "url_citation", "url": "https://e.example"}]}]}],
+        "usage": {"input_tokens": 2000, "output_tokens": 100}}
+    seen = {}
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    monkeypatch.setattr(models, "_post", lambda url, h, body, **k: seen.update(body=body) or resp)
+    r = models.ask({"id": "gpt-x", "provider": "openai", "web_search": True}, "q")
+    assert seen["body"]["tools"] == [{"type": "web_search"}]
+    assert r.brands[0]["brand"] == "Zylo" and r.searches == 1
+    assert r.sources == ["https://d.example", "https://e.example"]
+
+
+def test_questions_rotate_one_longtail_per_night():
+    from pwatch.__main__ import questions
+    cat = {"product": "creatine", "questions": ["q one", "q two"]}
+    assert [k for k, _ in questions(cat, 0)] == ["generic", "longtail"]
+    assert list(questions(cat, 0))[1][1] != list(questions(cat, 1))[1][1]
+    assert len(list(questions(cat, 0, all_longtail=True))) == 3

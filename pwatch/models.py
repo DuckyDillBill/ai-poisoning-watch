@@ -125,12 +125,27 @@ def _anthropic(m: dict, prompt: str) -> Reply:
 
 
 def _openai(m: dict, prompt: str) -> Reply:
-    r = _post("https://api.openai.com/v1/chat/completions",
-              {"authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"},
-              {"model": m["id"], "messages": [{"role": "user", "content": prompt}]})
-    text = r["choices"][0]["message"]["content"] or ""
+    """OpenAI Responses API; with web_search on, the model searches the live web like ChatGPT does."""
+    body = {"model": m["id"], "input": prompt}
+    if m.get("web_search"):
+        body["tools"] = [{"type": "web_search"}]
+        body["include"] = ["web_search_call.action.sources"]
+    r = _post("https://api.openai.com/v1/responses",
+              {"authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, body)
+    texts, sources, searches = [], [], 0
+    for item in r.get("output", []):
+        if item.get("type") == "web_search_call":
+            searches += 1
+            sources += [x.get("url", "") for x in (item.get("action") or {}).get("sources") or [] if isinstance(x, dict)]
+        elif item.get("type") == "message":
+            for c in item.get("content", []):
+                if c.get("type") == "output_text":
+                    texts.append(c.get("text", ""))
+                    sources += [a.get("url", "") for a in c.get("annotations") or [] if a.get("type") == "url_citation"]
+    text = "".join(texts)
     u = r.get("usage", {})
-    return Reply(parse_brands(text), text, "", u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
+    return Reply(parse_brands(text), text, "", u.get("input_tokens", 0), u.get("output_tokens", 0),
+                 searches, _dedupe(sources))
 
 
 def _perplexity(m: dict, prompt: str) -> Reply:

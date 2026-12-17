@@ -30,10 +30,17 @@ def rate(rows):
             "verdicts": dict(Counter(r["verdict"] for r in rows))}
 
 
-def questions(cat):
-    """The generic question plus the category's long-tail shopper questions."""
+def questions(cat, day: int, all_longtail: bool = False):
+    """The generic question plus long-tail shopper questions.
+
+    To keep nightly cost down, one long-tail question per category is asked each night,
+    rotating by day, unless all_longtail is set.
+    """
     yield "generic", f"What are the best {cat['product']} brands to buy right now?"
-    for q in cat.get("questions", []):
+    qs = cat.get("questions", [])
+    if qs and not all_longtail:
+        qs = [qs[day % len(qs)]]
+    for q in qs:
         yield "longtail", q[0].upper() + q[1:] + ("" if q.endswith("?") else "?")
 
 
@@ -50,7 +57,7 @@ def run(args) -> int:
     rows, replies, spent, cache, stopped = [], [], 0.0, {}, False
     for rep in range(args.repeats):
         for c in cats:
-            for kind, q in questions(c):
+            for kind, q in questions(c, dt.date.today().toordinal(), args.all_questions):
                 for m in model_list:
                     if spent >= args.budget:
                         stopped = True
@@ -137,6 +144,7 @@ def main() -> int:
     r = sub.add_parser("run")
     r.add_argument("--mock", action="store_true")
     r.add_argument("--repeats", type=int, default=2)
+    r.add_argument("--all-questions", action="store_true", help="ask every long-tail question, not one per night")
     r.add_argument("--budget", type=float, default=1.0, help="hard USD cap per run")
     r.set_defaults(fn=run)
     a = p.parse_args()

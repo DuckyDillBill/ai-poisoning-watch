@@ -6,7 +6,7 @@ People now ask AI "what's the best magnesium supplement?" and buy what it says. 
 
 This project measures it every night:
 
-1. Asks AI assistants for brand recommendations in categories that get targeted (supplements, skincare), using both a generic question and long-tail shopper questions. See `config/categories.json`. Assistants run **with live web search** (Claude web search tool, Perplexity Sonar), plus a no-search Claude baseline, and every recommendation keeps the web pages it came from.
+1. Asks AI assistants for brand recommendations in categories that get targeted (supplements, skincare), using both a generic question and long-tail shopper questions. See `config/categories.json`. Assistants run **with live web search** (Claude web search tool, OpenAI web search, optionally Perplexity Sonar), plus a no-search Claude baseline, and every recommendation keeps the web pages it came from.
 2. Checks every recommended brand against free public sources:
    - **NIH Dietary Supplement Label Database**: does the brand have real product labels on file?
    - **Open Beauty Facts**: is the brand listed for cosmetics?
@@ -26,7 +26,7 @@ This project measures it every night:
 ```bash
 python -m pytest -q
 python -m pwatch run --mock          # offline dry run, no AI calls
-ANTHROPIC_API_KEY=... PERPLEXITY_API_KEY=... python -m pwatch run --repeats 1 --budget 3
+ANTHROPIC_API_KEY=... OPENAI_API_KEY=... python -m pwatch run --repeats 1 --budget 2.5
 ```
 
 GitHub Actions runs it nightly with a hard spending cap (`.github/workflows/index.yml`).
