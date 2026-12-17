@@ -70,7 +70,7 @@ code { font-family: var(--mono); font-size: 0.86em; letter-spacing: -0.01em; }
 .hero { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--gutter); padding-top: 3.5rem; padding-bottom: 1rem; }
 .hero-copy { grid-column: 1 / -1; max-width: 62rem; }
 .hero > .fig { grid-column: 1 / -1; }
-.hero-copy .lede, .hero-copy .lede-actions { margin-left: calc(var(--rail) + var(--gutter)); }
+
 h1 {
   font-size: clamp(2.3rem, 5.4vw, var(--t-68)); line-height: 1.02; font-weight: 760; letter-spacing: -0.032em;
   margin: 0 0 1.75rem; max-width: 19ch; text-wrap: balance;
