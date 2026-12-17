@@ -97,7 +97,17 @@ function renderInterval(latest) {
   const max = niceMax(Math.max(0.05, ...rows.filter(r => !r.pending).map(r => r.ub)) * 1.12);
 
   const svg = $("#interval");
-  const W = 820, L = 230, R = 70, rowH = 50, top = 34, H = top + rows.length * rowH + 10;
+  const draw = () => drawInterval(svg, rows, max);
+  new ResizeObserver(draw).observe(svg.parentElement);
+  draw();
+}
+
+function drawInterval(svg, rows, max) {
+  const W = Math.max(280, svg.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(svg.parentElement).paddingLeft || 0));
+  const narrow = W < 600;
+  const L = narrow ? 0 : 230, R = 70, rowH = narrow ? 72 : 50, top = 34, H = top + rows.length * rowH + 10;
+  if (svg.dataset.w === String(W)) return;
+  svg.dataset.w = W;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   [...svg.children].forEach(c => c.tagName !== "title" && c.remove());
   $("#interval-title").textContent = `Observed low-footprint rate with 95% upper bound for ${rows.length} groups. ` +
@@ -110,9 +120,14 @@ function renderInterval(latest) {
     el("text", { x: x(v), y: top - 14, "text-anchor": "middle", class: "muted", text: `${Math.round(v * 100)}%` }, axis);
   }
   rows.forEach((r, i) => {
-    const y = top + i * rowH + rowH / 2;
-    el("text", { x: 0, y: y - 3, class: "row-label", text: r.label }, svg);
-    el("text", { x: 0, y: y + 14, class: "row-sub", text: r.sub }, svg);
+    const y = narrow ? top + i * rowH + 50 : top + i * rowH + rowH / 2;
+    if (narrow) {
+      const t = el("text", { x: 0, y: y - 24, class: "row-label", text: r.label + "  " }, svg);
+      el("tspan", { class: "row-sub", text: r.sub }, t);
+    } else {
+      el("text", { x: 0, y: y - 3, class: "row-label", text: r.label }, svg);
+      el("text", { x: 0, y: y + 14, class: "row-sub", text: r.sub }, svg);
+    }
     if (r.pending) {
       el("rect", { x: x(0), y: y - 9, width: x(max) - x(0), height: 18, class: "pending" }, svg);
       el("text", { x: x(max / 2), y: y + 4, "text-anchor": "middle", class: "muted", text: "not measured yet" }, svg);
@@ -133,44 +148,52 @@ function setupWhatIf(latest) {
   const nIn = $("#wi-n"), kIn = $("#wi-k");
   nIn.value = n0; kIn.value = k0;
   const svg = $("#curve");
-  const W = 560, H = 300, L = 46, R = 16, T = 14, B = 40, Y = 0.3;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const nMin = 10, nMax = 3000;
-  const x = n => L + (Math.log(n / nMin) / Math.log(nMax / nMin)) * (W - L - R);
-  const y = v => T + (1 - v / Y) * (H - T - B);
-  const grid = el("g", { class: "grid" }, svg), axis = el("g", { class: "axis" }, svg);
-  for (const v of [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]) {
-    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
-    el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "muted", text: `${Math.round(v * 100)}%` }, axis);
-  }
-  for (const n of [10, 30, 100, 300, 1000, 3000]) {
-    el("line", { x1: x(n), x2: x(n), y1: T, y2: H - B }, grid);
-    el("text", { x: x(n), y: H - B + 18, "text-anchor": "middle", class: "muted", text: n.toLocaleString() }, axis);
-  }
-  el("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle", class: "muted", text: "recommendations checked (log scale)" }, axis);
-  const clip = el("clipPath", { id: "curve-clip" }, el("defs", {}, svg));
-  el("rect", { x: L, y: T, width: W - L - R, height: H - T - B }, clip);
-  const curve = k => {
-    let d = "";
-    for (let i = 0; i <= 160; i++) {
-      const n = nMin * Math.pow(nMax / nMin, i / 160);
-      if (n < k + 1) continue;
-      d += `${d ? "L" : "M"}${x(n).toFixed(1)} ${y(upperBound(k, n)).toFixed(1)}`;
+  let x, y, active, marker, curve;
+  const nMin = 10, nMax = 3000, Y = 0.3;
+  const build = () => {
+    const W = Math.max(280, Math.round(svg.clientWidth || 560));
+    if (svg.dataset.w === String(W)) return;
+    svg.dataset.w = W;
+    const H = W < 480 ? 250 : 300, L = 46, R = 16, T = 14, B = 40;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.replaceChildren();
+    x = n => L + (Math.log(n / nMin) / Math.log(nMax / nMin)) * (W - L - R);
+    y = v => T + (1 - v / Y) * (H - T - B);
+    const grid = el("g", { class: "grid" }, svg), axis = el("g", { class: "axis" }, svg);
+    for (const v of [0, 0.1, 0.2, 0.3]) {
+      el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid);
+      el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "muted", text: `${Math.round(v * 100)}%` }, axis);
     }
-    return d;
+    for (const n of (W < 480 ? [10, 100, 1000] : [10, 30, 100, 300, 1000, 3000])) {
+      el("line", { x1: x(n), x2: x(n), y1: T, y2: H - B }, grid);
+      el("text", { x: x(n), y: H - B + 18, "text-anchor": "middle", class: "muted", text: n.toLocaleString() }, axis);
+    }
+    el("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle", class: "muted", text: "recommendations checked (log scale)" }, axis);
+    const clip = el("clipPath", { id: "curve-clip" }, el("defs", {}, svg));
+    el("rect", { x: L, y: T, width: W - L - R, height: H - T - B }, clip);
+    curve = k => {
+      let d = "";
+      for (let i = 0; i <= 160; i++) {
+        const n = nMin * Math.pow(nMax / nMin, i / 160);
+        if (n < k + 1) continue;
+        d += `${d ? "L" : "M"}${x(n).toFixed(1)} ${y(upperBound(k, n)).toFixed(1)}`;
+      }
+      return d;
+    };
+    // Where a curve crosses a given bound, for placing its label.
+    const nAt = (k, target) => { let lo = k + 1, hi = 1e6; for (let i = 0; i < 60; i++) { const m = Math.sqrt(lo * hi); if (upperBound(k, m) > target) lo = m; else hi = m; } return lo; };
+    const labels = el("g", {}, svg);
+    [[0, 0.2], [1, 0.16], [3, 0.12], [10, 0.08]].forEach(([k, at]) => {
+      el("path", { d: curve(k), class: "curve", "clip-path": "url(#curve-clip)" }, svg);
+      const n = nAt(k, at);
+      el("text", { x: x(n) + 6, y: y(at) - 4, class: "muted", text: `${k} flagged` }, labels);
+    });
+    active = el("path", { class: "curve active", "clip-path": "url(#curve-clip)" }, svg);
+    el("circle", { cx: x(n0), cy: y(upperBound(k0, n0)), r: 4, class: "now" }, svg);
+    el("text", { x: x(n0) - 10, y: y(upperBound(k0, n0)) + 22, "text-anchor": "end", class: "muted", text: "latest night" }, svg);
+    marker = el("circle", { r: 7, class: "marker" }, svg);
+    update();
   };
-  // Where a curve crosses a given bound, for placing its label.
-  const nAt = (k, target) => { let lo = k + 1, hi = 1e6; for (let i = 0; i < 60; i++) { const m = Math.sqrt(lo * hi); if (upperBound(k, m) > target) lo = m; else hi = m; } return lo; };
-  const labels = el("g", {}, svg);
-  [[0, 0.2], [1, 0.16], [3, 0.12], [10, 0.08]].forEach(([k, at]) => {
-    el("path", { d: curve(k), class: "curve", "clip-path": "url(#curve-clip)" }, svg);
-    const n = nAt(k, at);
-    el("text", { x: x(n) + 6, y: y(at) - 4, class: "muted", text: `${k} flagged` }, labels);
-  });
-  const active = el("path", { class: "curve active", "clip-path": "url(#curve-clip)" }, svg);
-  el("circle", { cx: x(n0), cy: y(upperBound(k0, n0)), r: 4, class: "now" }, svg);
-  el("text", { x: x(n0) - 10, y: y(upperBound(k0, n0)) + 22, "text-anchor": "end", class: "muted", text: "latest night" }, svg);
-  const marker = el("circle", { r: 7, class: "marker" }, svg);
 
   const perNight = n0;
   const update = () => {
@@ -187,7 +210,8 @@ function setupWhatIf(latest) {
     svg.setAttribute("aria-label", `Upper bound against number of recommendations. With ${n} checked and ${k} flagged, the bound is ${pct(ub)}.`);
   };
   nIn.addEventListener("input", update); kIn.addEventListener("input", update);
-  update();
+  new ResizeObserver(build).observe(svg);
+  build();
 }
 
 /* ---------- Table 1 ---------- */
