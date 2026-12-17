@@ -1,4 +1,4 @@
-# AI Poisoning Watch
+# Phantom Brand Index
 
 **How often do AI assistants recommend brands that have no verifiable real-world footprint?**
 
@@ -27,6 +27,15 @@ python -m pytest -q
 python -m pwatch run --mock          # offline dry run, no AI calls
 ANTHROPIC_API_KEY=... python -m pwatch run --repeats 2 --budget 1
 ```
+
+Preview the public site (it reads `site/data/*.json` at load time):
+
+```bash
+python -m http.server -d site 8000   # then open http://localhost:8000
+node --test site/tests/verify.test.mjs
+```
+
+Design notes are in `site/DESIGN.md`.
 
 GitHub Actions runs it nightly with a hard spending cap (`.github/workflows/index.yml`).
 
