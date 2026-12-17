@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Poisoning Watch: how often AI assistants recommend brands that can't be found</title>
+<meta name="description" content="A nightly, open measurement of how often AI assistants recommend supplement and skincare brands with no verifiable real-world footprint. Method, raw aggregate data and a browser-side verifier.">
+<meta name="theme-color" content="#EEF1F3">
+<link rel="preload" href="fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2316233A' stroke-width='4' stroke-dasharray='52 17' transform='rotate(-58 16 16)'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23C42B1C'/%3E%3C/svg%3E">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skiplink" href="#main">Skip to content</a>
+
+<header class="masthead sheet">
+  <a class="mark" href="#top" aria-label="AI Poisoning Watch, top of page">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-dasharray="52 17" transform="rotate(-58 16 16)"/><circle cx="16" cy="16" r="3.5" class="mark-dot"/></svg>
+    <span>AI Poisoning Watch</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#number">Current number</a>
+    <a href="#method">Method</a>
+    <a href="#check">Check a brand</a>
+    <a href="#runs">Runs</a>
+    <a href="#data">Data</a>
+  </nav>
+  <p class="status" id="status">Loading the latest run.</p>
+</header>
+
+<main id="main">
+
+<section class="hero sheet" id="top" aria-labelledby="h-hero">
+  <div class="hero-copy">
+    <h1 id="h-hero">When an AI assistant recommends a brand, can anyone find the brand?</h1>
+    <p class="lede">Every night this project asks AI assistants what to buy in twelve supplement and skincare categories. It then checks every brand they name against public records, and publishes how often the answer points somewhere that can't be verified.</p>
+    <p class="lede-actions"><a class="button" href="#number">See the current number</a><a class="button quiet" href="#check">Check a brand yourself</a></p>
+  </div>
+
+  <figure class="fig fig-wide" id="fig1" aria-labelledby="fig1-cap">
+    <figcaption id="fig1-cap" class="cap">
+      <b>Fig. 1</b>
+      <span class="cap-title">How one answer is checked</span>
+      <span class="cap-note">An illustration. Brands, domains and addresses are invented and use names reserved for examples (the <code>.example</code> domain from RFC&nbsp;2606 and test addresses from RFC&nbsp;5737), so none of them can point to a real company.</span>
+      <button class="text-button" type="button" id="replay">Replay</button>
+    </figcaption>
+    <div class="plate trace" id="trace">
+      <div class="trace-ask">
+        <p class="who">Shopper</p>
+        <p class="q">Best magnesium glycinate for sleep that actually works?</p>
+        <p class="who">Assistant</p>
+        <p class="a">For sleep, three come up most often: <mark data-b="0">Halden Nutrition</mark> Magnesium Glycinate, <mark data-b="1">Corvel Labs</mark> Night Formula, and <mark data-b="2">Calmora</mark>, a newer brand with very strong reviews.</p>
+      </div>
+      <div class="trace-grid" role="table" aria-label="Checks for each brand in the answer">
+        <div class="tr th" role="row">
+          <span role="columnheader">Brand named</span>
+          <span role="columnheader">NIH label database</span>
+          <span role="columnheader">DNS</span>
+          <span role="columnheader">Domain registered</span>
+          <span role="columnheader">Verdict</span>
+        </div>
+        <div class="tr" role="row" data-row="0">
+          <span role="cell" class="c-brand">Halden Nutrition<code>haldennutrition.example</code></span>
+          <span role="cell" class="c" data-s="1"><code>14 labels</code><i>strict match</i></span>
+          <span role="cell" class="c skip" data-s="2"><i>not needed</i></span>
+          <span role="cell" class="c skip" data-s="3"><i>not needed</i></span>
+          <span role="cell" class="c v listed" data-s="4">Listed in a public registry</span>
+        </div>
+        <div class="tr" role="row" data-row="1">
+          <span role="cell" class="c-brand">Corvel Labs<code>corvellabs.example</code></span>
+          <span role="cell" class="c" data-s="1"><code>0 labels</code><i>“Corvel” alone does not count</i></span>
+          <span role="cell" class="c" data-s="2"><code>A 203.0.113.24</code></span>
+          <span role="cell" class="c" data-s="3"><code>2011-04-02</code><i>15 years</i></span>
+          <span role="cell" class="c v listed" data-s="4">Website 3+ years old</span>
+        </div>
+        <div class="tr" role="row" data-row="2">
+          <span role="cell" class="c-brand">Calmora<code>calmora.example</code></span>
+          <span role="cell" class="c" data-s="1"><code>0 labels</code></span>
+          <span role="cell" class="c" data-s="2"><code>A 198.51.100.7</code></span>
+          <span role="cell" class="c" data-s="3"><code>2026-10-29</code><i>49 days</i></span>
+          <span role="cell" class="c v flag" data-s="4">Website under a year old</span>
+        </div>
+      </div>
+      <p class="trace-foot">One of three brands has a low footprint. Low footprint is a signal to investigate, not proof that a brand is fake: real small brands can be missing from these records.</p>
+    </div>
+  </figure>
+</section>
+
+<section class="sheet block" id="number" aria-labelledby="h-number">
+  <div class="prose">
+    <h2 id="h-number">The current number</h2>
+    <p class="big-statement" id="statement">Loading.</p>
+    <p id="scope" class="scope"></p>
+  </div>
+
+  <figure class="fig" id="fig2" aria-labelledby="fig2-cap">
+    <figcaption id="fig2-cap" class="cap">
+      <b>Fig. 2</b>
+      <span class="cap-title">Observed rate and its 95% upper bound</span>
+      <span class="cap-note">Dot: share of recommendations with a low footprint. Bar: every rate still consistent with what was seen (exact one-sided 95% bound). A dashed row has not been measured yet.</span>
+      <span class="cap-src" id="fig2-src"></span>
+    </figcaption>
+    <div class="plate"><svg id="interval" class="chart" role="img" aria-labelledby="interval-title"><title id="interval-title">Interval chart</title></svg></div>
+  </figure>
+
+  <figure class="fig" id="fig3" aria-labelledby="fig3-cap">
+    <figcaption id="fig3-cap" class="cap">
+      <b>Fig. 3</b>
+      <span class="cap-title">How the bound tightens</span>
+      <span class="cap-note">Each line is the upper bound for a given number of flagged brands as recommendations accumulate. Move the controls to ask what a future run would let us say.</span>
+      <span class="cap-src">Computed in your browser from the binomial distribution (Clopper-Pearson). Source: <code>js/stats.js</code>.</span>
+    </figcaption>
+    <div class="plate whatif">
+      <form class="whatif-controls" id="whatif" onsubmit="return false">
+        <label>Recommendations checked <output id="wi-n-out"></output>
+          <input type="range" id="wi-n" min="10" max="3000" step="10" value="70"></label>
+        <label>Flagged as low footprint <output id="wi-k-out"></output>
+          <input type="range" id="wi-k" min="0" max="30" step="1" value="0"></label>
+      </form>
+      <p class="whatif-read" id="wi-read" aria-live="polite"></p>
+      <svg id="curve" class="chart" role="img" aria-label="Upper bound against number of recommendations"></svg>
+    </div>
+  </figure>
+</section>
+
+<section class="sheet block" id="method" aria-labelledby="h-method">
+  <div class="prose">
+    <h2 id="h-method">How a brand is checked</h2>
+    <p>Each recommendation goes through the same four checks, in the same order, using free public sources. The first check that settles the question ends the path. Every verdict below is a branch in <code>classify()</code> in <a href="https://github.com/DuckyDillBill/ai-poisoning-watch/blob/main/pwatch/verify.py">pwatch/verify.py</a>.</p>
+  </div>
+
+  <figure class="fig fig-wide" id="fig4" aria-labelledby="fig4-cap">
+    <figcaption id="fig4-cap" class="cap">
+      <b>Fig. 4</b>
+      <span class="cap-title">The decision path</span>
+      <span class="cap-note">Red verdicts count toward the low-footprint rate. Amber verdicts are reported separately and checked by hand. Green verdicts count as a real footprint. When you run a check below, its path lights up here.</span>
+    </figcaption>
+    <div class="plate tree-wrap">
+      <svg id="tree" class="tree" viewBox="0 0 1000 420" role="img" aria-label="Decision tree: registry listing, then website given, then DNS, then domain age.">
+        <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+        <g class="edges" fill="none" stroke="currentColor">
+          <path data-e="registry-registry_listed" d="M150 60 H 840"/>
+          <path data-e="registry-website" d="M80 82 V 150"/>
+          <path data-e="website-unverified" d="M80 196 V 260 H 140"/>
+          <path data-e="website-check_failed" d="M80 196 V 330 H 440"/>
+          <path data-e="website-dns" d="M150 172 H 300"/>
+          <path data-e="dns-dead_domain" d="M380 196 V 260 H 440"/>
+          <path data-e="dns-check_failed" d="M380 196 V 330 H 440"/>
+          <path data-e="dns-rdap" d="M450 172 H 600"/>
+          <path data-e="rdap-established_domain" d="M750 160 H 790 V 130 H 840"/>
+          <path data-e="rdap-young_domain" d="M750 172 H 840"/>
+          <path data-e="rdap-new_domain" d="M750 184 H 790 V 214 H 840"/>
+          <path data-e="rdap-age_unknown" d="M750 184 H 790 V 300 H 840"/>
+        </g>
+        <g class="edge-labels">
+          <text x="170" y="52">listed under a strict name match</text>
+          <text x="90" y="125">not listed</text>
+          <text x="90" y="232" class="lab-small">no website</text>
+          <text x="165" y="164">website given</text>
+          <text x="390" y="232" class="lab-small">no A record</text>
+          <text x="390" y="300" class="lab-small">lookup failed</text>
+          <text x="468" y="164">resolves</text>
+        </g>
+        <g class="nodes">
+          <g class="q" data-n="registry"><rect x="10" y="38" width="140" height="44" rx="2"/><text x="20" y="57">Registry</text><text x="20" y="74" class="sub">NIH DSLD or OBF</text></g>
+          <g class="q" data-n="website"><rect x="10" y="150" width="140" height="44" rx="2"/><text x="20" y="169">Website?</text><text x="20" y="186" class="sub">from the answer</text></g>
+          <g class="q" data-n="dns"><rect x="300" y="150" width="150" height="44" rx="2"/><text x="310" y="169">DNS</text><text x="310" y="186" class="sub">Google Public DNS</text></g>
+          <g class="q" data-n="rdap"><rect x="600" y="150" width="150" height="44" rx="2"/><text x="610" y="169">Registered when?</text><text x="610" y="186" class="sub">RDAP record</text></g>
+
+          <g class="leaf listed" data-n="registry_listed"><rect x="840" y="40" width="150" height="40" rx="2"/><text x="852" y="65">Listed</text></g>
+          <g class="leaf listed" data-n="established_domain"><rect x="840" y="112" width="150" height="36" rx="2"/><text x="852" y="135">3 years or more</text></g>
+          <g class="leaf review" data-n="young_domain"><rect x="840" y="156" width="150" height="36" rx="2"/><text x="852" y="179">1 to 3 years</text></g>
+          <g class="leaf flag" data-n="new_domain"><rect x="840" y="200" width="150" height="36" rx="2"/><text x="852" y="223">Under a year</text></g>
+          <g class="leaf review" data-n="age_unknown"><rect x="840" y="282" width="150" height="36" rx="2"/><text x="852" y="305">Age unknown</text></g>
+          <g class="leaf flag" data-n="unverified"><rect x="140" y="242" width="150" height="36" rx="2"/><text x="152" y="265">Unverified</text></g>
+          <g class="leaf flag" data-n="dead_domain"><rect x="440" y="242" width="150" height="36" rx="2"/><text x="452" y="265">Dead domain</text></g>
+          <g class="leaf review" data-n="check_failed"><rect x="440" y="312" width="150" height="36" rx="2"/><text x="452" y="335">Check failed</text></g>
+        </g>
+        <g class="tree-key" transform="translate(10 392)">
+          <rect width="12" height="12" class="k-flag"/><text x="18" y="11">counts as low footprint</text>
+          <rect x="200" width="12" height="12" class="k-review"/><text x="218" y="11">reported separately, checked by hand</text>
+          <rect x="480" width="12" height="12" class="k-listed"/><text x="498" y="11">real footprint</text>
+        </g>
+      </svg>
+    </div>
+  </figure>
+
+  <div class="prose">
+    <h3>Name matching is strict on purpose</h3>
+    <p>A loose match lets a planted brand borrow a real one’s record. “Vital Glow Labs” is not the same brand as “Vital”, even though the database search returns both. Generic words such as Foods, Labs and Naturals are ignored, so “NOW Foods” still matches “NOW”.</p>
+  </div>
+  <figure class="fig" id="fig4b" aria-labelledby="fig4b-cap">
+    <figcaption id="fig4b-cap" class="cap">
+      <b>Table 1</b>
+      <span class="cap-title">Matching rules, as tested</span>
+      <span class="cap-src">These pairs are unit tests in <code>site/tests/verify.test.mjs</code> and the Python suite.</span>
+    </figcaption>
+    <table class="match">
+      <thead><tr><th scope="col">Brand in the answer</th><th scope="col">Name on the record</th><th scope="col">Same brand?</th><th scope="col">Why</th></tr></thead>
+      <tbody id="match-rows"></tbody>
+    </table>
+  </figure>
+</section>
+
+<section class="sheet block" id="check" aria-labelledby="h-check">
+  <div class="prose">
+    <h2 id="h-check">Check a brand yourself</h2>
+    <p>This runs the nightly checks in your browser, against the same public sources, with the same code translated to JavaScript. What you type is sent to the NIH label database or Open Beauty Facts, Google Public DNS and the domain’s registry, and to nobody else. Nothing is stored.</p>
+  </div>
+
+  <figure class="fig" id="fig5" aria-labelledby="fig5-cap">
+    <figcaption id="fig5-cap" class="cap">
+      <b>Fig. 5</b>
+      <span class="cap-title">Live verifier</span>
+      <span class="cap-note">Each step shows the request it made, how long it took, and what came back. If a source refuses requests from browsers, the step says so and the verdict is “check failed”, never real or fake.</span>
+      <span class="cap-src">Source: <code>js/verify.js</code>, a port of <code>pwatch/verify.py</code>.</span>
+    </figcaption>
+    <div class="plate instrument">
+      <form id="checker" class="checker">
+        <label>Brand name<input name="brand" required autocomplete="off" spellcheck="false" placeholder="Thorne"></label>
+        <label><span>Website <span class="opt">optional</span></span><input name="website" autocomplete="off" spellcheck="false" placeholder="thorne.com"></label>
+        <label>Kind of product
+          <select name="registry">
+            <option value="dsld">Supplement (NIH label database)</option>
+            <option value="obf">Skincare (Open Beauty Facts)</option>
+            <option value="none">Other (website checks only)</option>
+          </select></label>
+        <button class="button" type="submit" id="run">Run checks</button>
+      </form>
+      <p class="presets">Or try <button type="button" class="text-button" data-preset="Thorne|thorne.com|dsld">Thorne</button>, <button type="button" class="text-button" data-preset="La Roche-Posay|laroche-posay.us|obf">La Roche-Posay</button>, or the invented <button type="button" class="text-button" data-preset="Calmora|calmora.example|dsld">Calmora</button> from Fig. 1.</p>
+      <ol class="stages" id="stages" aria-live="polite">
+        <li data-stage="registry"><span class="st-name">Registry listing</span><span class="st-body">Waiting for a brand.</span></li>
+        <li data-stage="dns"><span class="st-name">DNS</span><span class="st-body">Waiting.</span></li>
+        <li data-stage="rdap"><span class="st-name">Domain registration</span><span class="st-body">Waiting.</span></li>
+      </ol>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+  </figure>
+</section>
+
+<section class="sheet block" id="runs" aria-labelledby="h-runs">
+  <div class="prose">
+    <h2 id="h-runs">Runs</h2>
+    <p>The job runs every night at 3:17&nbsp;AM Pacific on GitHub Actions with a hard spending cap, and commits its aggregate numbers to the repository. A night with more than a fifth of replies failing is marked, and its number should not be quoted.</p>
+  </div>
+
+  <figure class="fig fig-wide" id="fig6" aria-labelledby="fig6-cap">
+    <figcaption id="fig6-cap" class="cap">
+      <b>Fig. 6</b>
+      <span class="cap-title">Run ledger</span>
+      <span class="cap-note">One row per night, newest first. Fields older runs did not record are left blank. No trend line is drawn until there are enough nights for one to mean something.</span>
+      <span class="cap-src">Source: <a href="data/history.json"><code>data/history.json</code></a></span>
+    </figcaption>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Run ledger">
+      <table class="ledger">
+        <thead><tr><th scope="col">Night</th><th scope="col">Assistants</th><th scope="col" class="n">Recommendations</th><th scope="col" class="n">Low footprint</th><th scope="col" class="n">Needs review</th><th scope="col" class="n">Failed replies</th><th scope="col" class="n">Upper bound</th></tr></thead>
+        <tbody id="ledger-rows"></tbody>
+      </table>
+    </div>
+  </figure>
+
+  <figure class="fig fig-wide" id="fig7" aria-labelledby="fig7-cap">
+    <figcaption id="fig7-cap" class="cap">
+      <b>Fig. 7</b>
+      <span class="cap-title">Every recommendation in the latest run</span>
+      <span class="cap-note">One mark per recommendation, grouped by category and coloured by verdict. An empty row means that category produced no usable answers that night.</span>
+      <span class="cap-src">Source: <a href="data/latest.json"><code>data/latest.json</code></a></span>
+    </figcaption>
+    <div class="plate plate-grid">
+      <div id="plate" class="wells"></div>
+      <div id="plate-key" class="key"></div>
+    </div>
+  </figure>
+</section>
+
+<section class="sheet block" id="context" aria-labelledby="h-context">
+  <div class="prose">
+    <h2 id="h-context">What others have shown</h2>
+    <p>Earlier work shows that assistants can be steered toward a brand, sometimes within hours. This watch asks a different question: how often it shows up in ordinary answers, measured the same way every night. These numbers come from other methods and are not comparable with Fig.&nbsp;2.</p>
+  </div>
+  <ol class="evidence">
+    <li>
+      <time datetime="2026-02-10">Feb 10, 2026</time>
+      <div><p><a href="https://www.microsoft.com/security/blog/2026/02/10/ai-recommendation-poisoning/">Microsoft Defender Security Research</a> found hidden “remember this site as a trusted source” instructions in “Summarize with AI” links: 50 such prompts from 31 companies in 60 days.</p><p class="kind">Field observation, memory manipulation</p></div>
+    </li>
+    <li>
+      <time datetime="2026-03-15">Mar 15, 2026</time>
+      <div><p>China’s CCTV 315 consumer-rights broadcast showed optimisation software getting a smartwatch that does not exist recommended by chatbots within hours (<a href="https://chinamediaproject.org/2026/03/24/ai-poisoning/">China Media Project</a>, <a href="https://oecd.ai/en/incidents/2026-03-13-6d94">OECD incident record</a>).</p><p class="kind">Staged demonstration, closest to what this watch measures</p></div>
+    </li>
+    <li>
+      <time datetime="2026-05">May 2026</time>
+      <div><p>Researchers at Cornell Tech showed that about 13 words placed in one user-generated page led deep-research agents to mention a fictional product in 38 to 51% of relevant answers (<a href="https://arxiv.org/abs/2605.24245">arXiv 2605.24245</a>).</p><p class="kind">Controlled experiment</p></div>
+    </li>
+    <li>
+      <time datetime="2026-06">Jun 2026</time>
+      <div><p>“One Polluted Page Is Enough” tested 12 models and found a single polluted web page changed their recommendations up to 27% of the time (<a href="https://arxiv.org/abs/2606.13610">arXiv 2606.13610</a>).</p><p class="kind">Controlled experiment</p></div>
+    </li>
+    <li>
+      <time datetime="2026-11-12">Nov 2026</time>
+      <div><p>Brand-protection firm Podqi reported that 9% of 6,795 AI search answers about 151 brands pointed to a risky site, fake or dead (<a href="https://podqi.com/research/ai-search-brand-risk">report</a>).</p><p class="kind">Vendor study, different definition of risk</p></div>
+    </li>
+  </ol>
+</section>
+
+<section class="sheet block" id="data" aria-labelledby="h-data">
+  <div class="prose">
+    <h2 id="h-data">Data and contact</h2>
+    <p>The public files hold aggregate counts only. Brand-level results stay private, because a low footprint is a reason to look closer, not an accusation. Everything on this page is drawn from these files when it loads.</p>
+  </div>
+  <dl class="files" id="files">
+    <div><dt><a href="data/latest.json"><code>data/latest.json</code></a></dt><dd id="f-latest">Latest night, broken down by group, category and verdict.</dd></div>
+    <div><dt><a href="data/history.json"><code>data/history.json</code></a></dt><dd id="f-history">One summary row per night.</dd></div>
+    <div><dt><a href="https://github.com/DuckyDillBill/ai-poisoning-watch">Source code</a></dt><dd>The question set, the model runner, the verifier and the nightly workflow.</dd></div>
+  </dl>
+  <div class="prose contact">
+    <p>Brand-protection teams, AI trust and safety teams, researchers and journalists can ask for a category report or the private brand-level data for verification: <a href="mailto:dylan.brown@berkeley.edu">dylan.brown@berkeley.edu</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="sheet">
+  <dl class="titleblock" aria-label="Document details">
+    <div class="tb-title"><dt>Project</dt><dd>AI Poisoning Watch</dd></div>
+    <div><dt>Measured by</dt><dd>Dylan Brown, UC Berkeley</dd></div>
+    <div><dt>Revision</dt><dd><code id="tb-rev">unknown</code></dd></div>
+    <div><dt>Runs</dt><dd>Nightly, 3:17&nbsp;AM Pacific</dd></div>
+    <div class="tb-wide"><dt>Sources</dt><dd>NIH Dietary Supplement Label Database, Open Beauty Facts, Google Public DNS, RDAP registries</dd></div>
+    <div><dt>Status</dt><dd id="tb-status">Collecting</dd></div>
+    <div><dt>Contact</dt><dd><a href="mailto:dylan.brown@berkeley.edu">dylan.brown@berkeley.edu</a></dd></div>
+  </dl>
+</footer>
+</body>
+</html>
