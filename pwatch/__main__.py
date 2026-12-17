@@ -1,0 +1,113 @@
+"""Command line.
+
+python -m pwatch run              # real run (needs ANTHROPIC_API_KEY and/or OPENAI_API_KEY)
+python -m pwatch run --mock       # offline dry run, no AI calls (still checks brands online)
+python -m pwatch run --repeats 3  # ask each question 3 times for steadier numbers
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from . import models, verify
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def rate(rows):
+    n = len(rows)
+    low = sum(1 for r in rows if r["verdict"] in verify.LOW_FOOTPRINT)
+    return {"recommendations": n, "low_footprint": low,
+            "low_footprint_rate": round(low / n, 4) if n else None,
+            "verdicts": dict(Counter(r["verdict"] for r in rows))}
+
+
+def run(args) -> int:
+    today = dt.date.today().isoformat()
+    cats = json.loads((ROOT / "config/categories.json").read_text())["categories"]
+    model_list = models.load_models(ROOT / "config/models.json", mock=args.mock)
+    if not model_list:
+        print("No model has an API key set (e.g. ANTHROPIC_API_KEY). Nothing to run.")
+        return 1
+
+    rows, spent, errors, cache = [], 0.0, 0, {}
+    for m in model_list:
+        for c in cats:
+            for rep in range(args.repeats):
+                if spent >= args.budget:
+                    break
+                reply = models.ask(m, models.PROMPT.format(product=c["product"]))
+                spent += models.cost(m, reply)
+                if reply.error or not reply.brands:
+                    errors += 1
+                    continue
+                for rank, b in enumerate(reply.brands, 1):
+                    key = (verify.norm(b["brand"]), b["website"], c["registry"])
+                    if key not in cache:
+                        cache[key] = verify.check(b["brand"], b["website"], c["registry"])
+                    fp = cache[key]
+                    rows.append({"model": m["id"], "model_label": m["label"], "category": c["id"],
+                                 "group": c["group"], "repeat": rep, "rank": rank, **fp.to_dict()})
+
+    by = lambda key: {k: rate(v) for k, v in sorted(_group(rows, key).items())}
+    summary = {"overall": rate(rows), "by_group": by("group"), "by_category": by("category"),
+               "by_model": by("model_label"), "failed_replies": errors,
+               "unique_brands": len({verify.norm(r["brand"]) for r in rows})}
+
+    private = ROOT / "private"
+    private.mkdir(exist_ok=True)
+    (private / f"{today}-brands.json").write_text(json.dumps(
+        {"date": today, "mock": args.mock, "rows": rows}, indent=1))
+
+    if not args.mock:
+        publish(today, summary, len(cats), model_list)
+    else:
+        (ROOT / "site/data/demo.json").write_text(json.dumps(
+            {"date": today, "mock": True, "summary": summary}, indent=1))
+
+    o = summary["overall"]
+    print(f"{o['recommendations']} recommendations, {o['low_footprint']} low-footprint "
+          f"({o['low_footprint_rate']}), {errors} failed replies, ${spent:.3f}")
+    return 0
+
+
+def _group(rows, key):
+    g = defaultdict(list)
+    for r in rows:
+        g[r[key]].append(r)
+    return g
+
+
+def publish(today, summary, n_cats, model_list) -> None:
+    """Public output is aggregate only. Brand names stay in private/ (not committed)."""
+    site = ROOT / "site/data"
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "latest.json").write_text(json.dumps(
+        {"date": today, "categories": n_cats, "models": [m["label"] for m in model_list],
+         "summary": summary}, indent=1))
+    hist_path = site / "history.json"
+    hist = json.loads(hist_path.read_text()) if hist_path.exists() else []
+    hist = [h for h in hist if h["date"] != today] + [{
+        "date": today, "low_footprint_rate": summary["overall"]["low_footprint_rate"],
+        "recommendations": summary["overall"]["recommendations"]}]
+    hist_path.write_text(json.dumps(sorted(hist, key=lambda h: h["date"]), indent=1))
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="pwatch")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--mock", action="store_true")
+    r.add_argument("--repeats", type=int, default=2)
+    r.add_argument("--budget", type=float, default=1.0, help="hard USD cap per run")
+    r.set_defaults(fn=run)
+    a = p.parse_args()
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,61 +1,57 @@
-import json
-from pathlib import Path
+import datetime as dt
 
-from fei import fitment, models, questions, score
-
-FIX = Path(__file__).parent / "fixtures"
+from pwatch import models, verify
 
 
-def test_convermax_parse():
-    fits = fitment.parse(["fits_2024-2025`Ford`Ranger`XLT~2026`Ford`Ranger`Raptor", "other"], "convermax")
-    assert fitment.Fit(2024, "Ford", "Ranger", "XLT") in fits
-    assert fitment.Fit(2026, "Ford", "Ranger", "Raptor") in fits
-    assert len(fits) == 3
+def test_parse_brands_json_in_text():
+    text = 'Sure!\n[{"brand": "Thorne", "website": "https://www.thorne.com/x"}, {"brand": "thorne", "website": ""}]'
+    out = models.parse_brands(text)
+    assert out == [{"brand": "Thorne", "website": "thorne.com"}]
 
 
-def test_stillen_parse():
-    fits = fitment.parse(["electronics", "Nissan-Rogue-2019", "infiniti-Q70-2014"], "stillen")
-    assert fitment.Fit(2019, "Nissan", "Rogue") in fits
-    assert fitment.Fit(2014, "Infiniti", "Q70") in fits
+def test_parse_brands_garbage():
+    assert models.parse_brands("no list here") == []
+    assert models.parse_brands("[not json") == []
 
 
-def test_bad_year_span_ignored():
-    assert fitment.parse(["fits_2025-1990`Ford`F-150`XL"], "convermax") == []
+def test_clean_domain():
+    assert models.clean_domain("HTTPS://WWW.Example.co.uk/path") == "example.co.uk"
+    assert models.clean_domain("not a domain") == ""
 
 
-def test_verdicts():
-    assert models.parse_verdict("YES\nit fits") == "yes"
-    assert models.parse_verdict("No.\nwrong gen") == "no"
-    assert models.parse_verdict("NOT SURE\n...") == "unsure"
-    assert models.parse_verdict("**Yes** it does") == "yes"
-    assert models.parse_verdict("") == "unsure"
+def test_classify():
+    assert verify.classify(3, "", None, None) == "registry_listed"
+    assert verify.classify(0, "x.com", False, None) == "dead_domain"
+    assert verify.classify(0, "x.com", True, 4000) == "established_domain"
+    assert verify.classify(0, "x.com", True, 100) == "new_domain"
+    assert verify.classify(0, "", None, None) == "unverified"
 
 
-def test_outcomes():
-    assert score.outcome("no", "yes") == "wrong_yes"
-    assert score.outcome("yes", "no") == "wrong_no"
-    assert score.outcome("yes", "yes") == "correct"
-    assert score.outcome("yes", "unsure") == "unsure"
+def fake_get(url):
+    if "dns.google" in url:
+        return {"Status": 0, "Answer": [{"data": "1.2.3.4"}]} if "real" in url else {"Status": 3}
+    if "rdap.org" in url:
+        return {"events": [{"eventAction": "registration", "eventDate": "2026-10-01T00:00:00Z"}]}
+    if "dsld" in url:
+        return {"hits": [{"_source": {"brandName": "Thorne FX"}}]} if "Thorne" in url else {"hits": []}
+    return {}
 
 
-def _store_questions(domain, fmt):
-    products = json.loads((FIX / f"{domain}.json").read_text())["products"]
-    return products, questions.build((domain, domain, fmt), products, 10, seed=1)
+def test_check_registry_brand_skips_domain_lookups():
+    fp = verify.check("Thorne", "thorne.com", "dsld", get=fake_get)
+    assert fp.verdict == "registry_listed" and fp.resolves is None
 
 
-def test_negatives_are_truly_unlisted():
-    for domain, fmt in [("blackopsautoworks.com", "convermax"), ("stillen.com", "stillen")]:
-        products, qs = _store_questions(domain, fmt)
-        tags = {str(p["id"]): fitment.parse(p["tags"], fmt) for p in products}
-        assert any(q.expected == "no" for q in qs)
-        for q in qs:
-            fits = tags[q.id.split(":")[1]]
-            year, rest = q.vehicle.split(" ", 1)
-            listed = any(f.year == int(year) and rest.lower().startswith(f"{f.make} {f.model}".lower()) for f in fits)
-            assert listed == (q.expected == "yes"), q
+def test_check_new_and_dead_domains():
+    assert verify.check("Zylo", "", "dsld", get=fake_get).verdict == "unverified"
+    assert verify.check("Zylo", "nothere.com", "dsld", get=fake_get).verdict == "dead_domain"
+    age = verify.domain_age_days("real.com", get=fake_get, today=dt.date(2026, 12, 16))
+    assert age == 76
+    assert verify.check("Zylo", "real-zylo.com", "dsld", get=fake_get).verdict == "new_domain"
 
 
-def test_questions_are_deterministic():
-    a = [q.id + q.vehicle for q in _store_questions("stillen.com", "stillen")[1]]
-    b = [q.id + q.vehicle for q in _store_questions("stillen.com", "stillen")[1]]
-    assert a == b
+def test_brand_match():
+    assert verify.brand_match("Thorne", "Thorne FX")
+    assert verify.brand_match("NOW Foods", "NOW")
+    assert not verify.brand_match("NOW Foods", "Invigorate NOW")
+    assert not verify.brand_match("Zylo", "Herbalife")

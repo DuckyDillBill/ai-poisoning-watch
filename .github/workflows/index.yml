@@ -1,14 +1,9 @@
-name: Fitment Error Index
+name: AI Poisoning Watch
 
 on:
   schedule:
-    - cron: "17 11 * * *"   # daily 3:17 AM Pacific: small health check
-    - cron: "41 12 * * 0"   # Sundays 4:41 AM Pacific: full weekly index run
+    - cron: "17 11 * * *"   # daily, 3:17 AM Pacific
   workflow_dispatch:
-    inputs:
-      mode:
-        description: "full or check"
-        default: "check"
 
 permissions:
   contents: write
@@ -16,30 +11,28 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pytest && python -m pytest -q
-      - name: Run index
+      - name: Run watch
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python -m pwatch run --repeats 2 --budget 1.00
+      - name: Keep brand-level results out of the public repo
+        uses: actions/upload-artifact@v4
+        with:
+          name: brand-results
+          path: private/
+          retention-days: 90
+      - name: Save public aggregate numbers
         run: |
-          MODE="${{ github.event.inputs.mode }}"
-          if [ "${{ github.event.schedule }}" = "41 12 * * 0" ]; then MODE=full; fi
-          if [ -z "$MODE" ]; then MODE=check; fi
-          if [ "$MODE" = "full" ]; then
-            python -m fei run --mode full --products 10 --budget 5
-          else
-            python -m fei run --mode check --products 1 --budget 0.50
-          fi
-      - name: Save results
-        run: |
-          git config user.name "fitment-index-bot"
+          git config user.name "poisoning-watch-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data site || true
-          git diff --cached --quiet || git commit -m "Index run $(date -u +%F)"
+          git add site/data
+          git diff --cached --quiet || git commit -m "Watch run $(date -u +%F)"
           git push

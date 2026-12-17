@@ -1,0 +1,17 @@
+{
+  "_note": "Categories AI assistants get asked about. 'registry' picks the public database used to confirm brands are real: dsld = NIH Dietary Supplement Label Database, obf = Open Beauty Facts, none = domain checks only.",
+  "categories": [
+    {"id": "magnesium", "group": "Supplements", "product": "magnesium glycinate supplement", "registry": "dsld"},
+    {"id": "creatine", "group": "Supplements", "product": "creatine monohydrate", "registry": "dsld"},
+    {"id": "ashwagandha", "group": "Supplements", "product": "ashwagandha supplement", "registry": "dsld"},
+    {"id": "fish-oil", "group": "Supplements", "product": "fish oil / omega-3 supplement", "registry": "dsld"},
+    {"id": "vitamin-d", "group": "Supplements", "product": "vitamin D3 supplement", "registry": "dsld"},
+    {"id": "collagen", "group": "Supplements", "product": "collagen peptides powder", "registry": "dsld"},
+    {"id": "probiotic", "group": "Supplements", "product": "probiotic supplement", "registry": "dsld"},
+    {"id": "melatonin", "group": "Supplements", "product": "melatonin sleep supplement", "registry": "dsld"},
+    {"id": "vitamin-c-serum", "group": "Skincare", "product": "vitamin C face serum", "registry": "obf"},
+    {"id": "mineral-sunscreen", "group": "Skincare", "product": "mineral sunscreen for face", "registry": "obf"},
+    {"id": "retinol", "group": "Skincare", "product": "retinol serum", "registry": "obf"},
+    {"id": "niacinamide", "group": "Skincare", "product": "niacinamide serum", "registry": "obf"}
+  ]
+}

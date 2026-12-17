@@ -1,33 +1,33 @@
-# Fitment Error Index
+# AI Poisoning Watch
 
-**How often do AI assistants tell car-parts shoppers a part fits when the store says it doesn't?**
+**How often do AI assistants recommend brands that have no verifiable real-world footprint?**
 
-Shoppers now ask AI "will this fit my 2019 Ford Ranger?" before buying. A wrong "yes" becomes a return. A wrong "no" is a lost sale. Stores usually never see either.
+People now ask AI "what's the best magnesium supplement?" and buy what it says. In 2026 it became clear that those answers can be gamed: fake reviews and planted content can push invented or low-quality brands into AI recommendations within hours, and companies have been caught hiding instructions in web pages to bias what assistants recommend.
 
-This project measures it every week:
+This project measures it every night:
 
-1. Reads the **public** product feed of tracked auto-parts stores that publish exact year/make/model fitment (see `fei/stores.py`).
-2. Builds shopper questions with a known answer: a vehicle the store lists (should be YES) and a near-miss vehicle it doesn't list (should be NO).
-3. Asks AI models those questions the way a shopper would.
-4. Scores each answer against the store's own fitment data.
+1. Asks AI models for brand recommendations in categories that get targeted (supplements, skincare). See `config/categories.json`.
+2. Checks every recommended brand against free public sources:
+   - **NIH Dietary Supplement Label Database**: does the brand have real product labels on file?
+   - **Open Beauty Facts**: is the brand listed for cosmetics?
+   - **DNS**: does the brand's website exist at all?
+   - **Domain registration date (RDAP)**: is the website brand-new?
+3. Publishes the **low-footprint rate**: the share of AI recommendations pointing to a brand that's unlisted, has a dead website, or has a domain under a year old.
 
-**Fitment Error Rate** = wrong answers ÷ all scored questions. "Wrong yes" (AI says it fits, store says it doesn't) is reported separately because it drives returns.
+## Read this before quoting numbers
+
+- **Low footprint is a signal, not proof a brand is fake.** Real small brands can be missing from these sources.
+- The public site shows **aggregate numbers only**. Brand-level results are not committed to this repo.
+- v1 asks models directly, without web browsing.
 
 ## Run it
 
 ```bash
-python -m pytest -q                       # tests
-python -m fei check-stores                # every store still publishes fitment?
-python -m fei run --mock                  # offline dry run, no API calls, writes demo data
-ANTHROPIC_API_KEY=... python -m fei run --mode full --products 10 --budget 5
+python -m pytest -q
+python -m pwatch run --mock          # offline dry run, no AI calls
+ANTHROPIC_API_KEY=... python -m pwatch run --repeats 2 --budget 1
 ```
 
-GitHub Actions runs a small health check daily and the full index every Sunday (`.github/workflows/index.yml`). Each run has a hard spending cap.
+GitHub Actions runs it nightly with a hard spending cap (`.github/workflows/index.yml`).
 
-## Limits (read before quoting numbers)
-
-- "Correct" means *agrees with the store's own fitment data*. Stores' data can have gaps.
-- v1 asks models directly, without web browsing. Consumer shopping assistants that browse may do better or worse.
-- Model prices in `config/models.json` are used for the spending cap; check them against provider pricing.
-
-Built by Dylan Brown (UC Berkeley). Store owners: want your store's report? dylan.brown@berkeley.edu
+Built by Dylan Brown (UC Berkeley). Brands or researchers who want a category report: dylan.brown@berkeley.edu
