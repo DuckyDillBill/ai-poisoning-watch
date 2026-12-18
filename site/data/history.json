@@ -3,5 +3,10 @@
   "date": "2026-12-17",
   "low_footprint_rate": 0.0,
   "recommendations": 30
+ },
+ {
+  "date": "2026-12-18",
+  "low_footprint_rate": 0.0,
+  "recommendations": 65
  }
 ]
