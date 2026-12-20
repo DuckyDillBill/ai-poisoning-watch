@@ -1,35 +1,36 @@
 {
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "categories": 12,
  "models": [
   "Claude Haiku 5.5"
  ],
  "summary": {
   "overall": {
-   "recommendations": 55,
+   "recommendations": 60,
    "low_footprint": 0,
    "low_footprint_rate": 0.0,
    "verdicts": {
-    "registry_listed": 52,
-    "established_domain": 3
+    "registry_listed": 49,
+    "established_domain": 11
    }
   },
   "by_group": {
    "Skincare": {
-    "recommendations": 10,
+    "recommendations": 30,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 10
+     "registry_listed": 21,
+     "established_domain": 9
     }
    },
    "Supplements": {
-    "recommendations": 45,
+    "recommendations": 30,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 42,
-     "established_domain": 3
+     "registry_listed": 28,
+     "established_domain": 2
     }
    }
   },
@@ -51,7 +52,7 @@
      "established_domain": 2
     }
    },
-   "magnesium": {
+   "melatonin": {
     "recommendations": 5,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
@@ -59,12 +60,13 @@
      "registry_listed": 5
     }
    },
-   "melatonin": {
+   "mineral-sunscreen": {
     "recommendations": 10,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 10
+     "registry_listed": 6,
+     "established_domain": 4
     }
    },
    "niacinamide": {
@@ -72,16 +74,17 @@
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 10
+     "registry_listed": 9,
+     "established_domain": 1
     }
    },
-   "probiotic": {
-    "recommendations": 5,
+   "vitamin-c-serum": {
+    "recommendations": 10,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 4,
-     "established_domain": 1
+     "registry_listed": 6,
+     "established_domain": 4
     }
    },
    "vitamin-d": {
@@ -95,16 +98,16 @@
   },
   "by_model": {
    "Claude Haiku 5.5": {
-    "recommendations": 55,
+    "recommendations": 60,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 52,
-     "established_domain": 3
+     "registry_listed": 49,
+     "established_domain": 11
     }
    }
   },
-  "failed_replies": 13,
-  "unique_brands": 28
+  "failed_replies": 12,
+  "unique_brands": 32
  }
 }
