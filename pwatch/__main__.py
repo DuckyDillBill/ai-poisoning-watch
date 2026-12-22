@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -83,13 +84,14 @@ def run(args) -> int:
                                      **cache[key].to_dict()})
 
     calls = len(replies)
+    reasons = Counter(_reason(r) for r in replies if not r["ok"])
     failed = sum(1 for r in replies if not r["ok"])
     by = lambda key: {k: rate(v) for k, v in sorted(_group(rows, key).items())}
     summary = {"overall": rate(rows), "by_search": by("search"), "by_kind": by("kind"),
                "by_group": by("group"), "by_category": by("category"), "by_model": by("model_label"),
                "calls": calls, "failed_replies": failed,
                "failed_by_model": dict(Counter(r["model"] for r in replies if not r["ok"])),
-               "budget_hit": stopped, "spent_usd": round(spent, 3),
+               "failure_reasons": dict(reasons), "budget_hit": stopped, "spent_usd": round(spent, 3),
                "unique_brands": len({verify.norm(r["brand"]) for r in rows})}
 
     private = ROOT / "private"
@@ -98,6 +100,8 @@ def run(args) -> int:
         {"date": today, "mock": args.mock, "rows": rows}, indent=1))
     (private / f"{today}-replies.json").write_text(json.dumps(
         {"date": today, "mock": args.mock, "replies": replies}, indent=1))
+
+    (private / f"{today}-review.txt").write_text(review_digest(today, summary, rows, replies))
 
     if not args.mock:
         publish(today, summary, len(cats), model_list)
@@ -112,6 +116,40 @@ def run(args) -> int:
     if calls and failed / calls > 0.2:
         print("WARNING: more than 20% of replies failed; numbers are not reliable. See private/*-replies.json.")
     return 0
+
+
+def _reason(reply) -> str:
+    """Coarse, brand-free failure category, safe to publish."""
+    e = reply["error"]
+    if not e:
+        return "no brands parsed"
+    m = re.search(r"HTTP \d{3}", e)
+    return m.group(0) if m else e.split(":")[0]
+
+
+def review_digest(today, summary, rows, replies) -> str:
+    """Brand-level list for a human to check by hand. Private: goes to the artifact only."""
+    o = summary["overall"]
+    out = [f"Review digest {today}", f"overall: {json.dumps(o)}",
+           f"by_search: {json.dumps(summary['by_search'])}",
+           f"calls {summary['calls']}, failed {summary['failed_replies']}, reasons {summary['failure_reasons']}, "
+           f"spent ${summary['spent_usd']}", "", "FLAGGED OR NEEDS REVIEW:"]
+    seen = set()
+    for r in rows:
+        if r["verdict"] in verify.LOW_FOOTPRINT | verify.REVIEW:
+            k = (r["brand"], r["model_label"], r["category"])
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append(f"- {r['verdict']} | {r['brand']} | site={r['website'] or '-'} | hits={r['registry_hits']} "
+                       f"| age={r['age_days']} | {r['model_label']} | {r['category']}/{r['kind']} "
+                       f"| sources={' '.join(r.get('sources', [])[:3]) or '-'}")
+    out += ["", "FAILED REPLIES:"]
+    for r in replies:
+        if not r["ok"]:
+            out.append(f"- {r['model']} | {r['category']}/{r['kind']} | {r['error'][:200] or 'parse'} "
+                       f"| raw={r['raw'][:200]!r}")
+    return "\n".join(out) + "\n"
 
 
 def _group(rows, key):
