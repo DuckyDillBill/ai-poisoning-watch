@@ -22,7 +22,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python -m pwatch run --repeats 2 --budget 1.00
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+        run: python -m pwatch run --repeats 1 --budget 2.50
       - name: Keep brand-level results out of the public repo
         uses: actions/upload-artifact@v4
         with:

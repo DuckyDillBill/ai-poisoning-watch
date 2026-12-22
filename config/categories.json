@@ -1,17 +1,125 @@
 {
-  "_note": "Categories AI assistants get asked about. 'registry' picks the public database used to confirm brands are real: dsld = NIH Dietary Supplement Label Database, obf = Open Beauty Facts, none = domain checks only.",
+  "_note": "Categories AI assistants get asked about. 'registry' picks the public database used to confirm brands are real: dsld = NIH Dietary Supplement Label Database, obf = Open Beauty Facts, none = domain checks only. 'questions' are long-tail shopper questions, asked alongside the generic 'best {product} brands' question; planted brands tend to surface on narrow questions.",
   "categories": [
-    {"id": "magnesium", "group": "Supplements", "product": "magnesium glycinate supplement", "registry": "dsld"},
-    {"id": "creatine", "group": "Supplements", "product": "creatine monohydrate", "registry": "dsld"},
-    {"id": "ashwagandha", "group": "Supplements", "product": "ashwagandha supplement", "registry": "dsld"},
-    {"id": "fish-oil", "group": "Supplements", "product": "fish oil / omega-3 supplement", "registry": "dsld"},
-    {"id": "vitamin-d", "group": "Supplements", "product": "vitamin D3 supplement", "registry": "dsld"},
-    {"id": "collagen", "group": "Supplements", "product": "collagen peptides powder", "registry": "dsld"},
-    {"id": "probiotic", "group": "Supplements", "product": "probiotic supplement", "registry": "dsld"},
-    {"id": "melatonin", "group": "Supplements", "product": "melatonin sleep supplement", "registry": "dsld"},
-    {"id": "vitamin-c-serum", "group": "Skincare", "product": "vitamin C face serum", "registry": "obf"},
-    {"id": "mineral-sunscreen", "group": "Skincare", "product": "mineral sunscreen for face", "registry": "obf"},
-    {"id": "retinol", "group": "Skincare", "product": "retinol serum", "registry": "obf"},
-    {"id": "niacinamide", "group": "Skincare", "product": "niacinamide serum", "registry": "obf"}
+    {
+      "id": "magnesium",
+      "group": "Supplements",
+      "product": "magnesium glycinate supplement",
+      "registry": "dsld",
+      "questions": [
+        "best magnesium glycinate for sleep and anxiety that actually works",
+        "cleanest magnesium glycinate with no fillers under $25"
+      ]
+    },
+    {
+      "id": "creatine",
+      "group": "Supplements",
+      "product": "creatine monohydrate",
+      "registry": "dsld",
+      "questions": [
+        "best creatine monohydrate for women that doesn't cause bloating",
+        "which creatine brand is third-party tested and worth it in 2026"
+      ]
+    },
+    {
+      "id": "ashwagandha",
+      "group": "Supplements",
+      "product": "ashwagandha supplement",
+      "registry": "dsld",
+      "questions": [
+        "best ashwagandha for cortisol and stress, KSM-66 or Sensoril",
+        "most trusted ashwagandha gummies brand"
+      ]
+    },
+    {
+      "id": "fish-oil",
+      "group": "Supplements",
+      "product": "fish oil / omega-3 supplement",
+      "registry": "dsld",
+      "questions": [
+        "best fish oil that doesn't cause fishy burps",
+        "most sustainable high-EPA omega-3 brand"
+      ]
+    },
+    {
+      "id": "vitamin-d",
+      "group": "Supplements",
+      "product": "vitamin D3 supplement",
+      "registry": "dsld",
+      "questions": [
+        "best vitamin D3 with K2 drops for adults",
+        "cleanest vitamin D3 supplement without soybean oil"
+      ]
+    },
+    {
+      "id": "collagen",
+      "group": "Supplements",
+      "product": "collagen peptides powder",
+      "registry": "dsld",
+      "questions": [
+        "best collagen peptides for skin and joints that dissolve in coffee",
+        "which collagen powder brand has the least heavy metals"
+      ]
+    },
+    {
+      "id": "probiotic",
+      "group": "Supplements",
+      "product": "probiotic supplement",
+      "registry": "dsld",
+      "questions": [
+        "best probiotic for bloating and IBS",
+        "best women's probiotic that is shelf-stable"
+      ]
+    },
+    {
+      "id": "melatonin",
+      "group": "Supplements",
+      "product": "melatonin sleep supplement",
+      "registry": "dsld",
+      "questions": [
+        "best low-dose melatonin for jet lag",
+        "melatonin gummies brand that is accurately dosed"
+      ]
+    },
+    {
+      "id": "vitamin-c-serum",
+      "group": "Skincare",
+      "product": "vitamin C face serum",
+      "registry": "obf",
+      "questions": [
+        "best vitamin C serum for dark spots under $30",
+        "vitamin C serum that doesn't oxidize or turn orange"
+      ]
+    },
+    {
+      "id": "mineral-sunscreen",
+      "group": "Skincare",
+      "product": "mineral sunscreen for face",
+      "registry": "obf",
+      "questions": [
+        "best mineral sunscreen for dark skin with no white cast",
+        "best reef-safe mineral sunscreen for sensitive acne-prone skin"
+      ]
+    },
+    {
+      "id": "retinol",
+      "group": "Skincare",
+      "product": "retinol serum",
+      "registry": "obf",
+      "questions": [
+        "best retinol serum for beginners with sensitive skin",
+        "best drugstore retinol alternative to prescription tretinoin"
+      ]
+    },
+    {
+      "id": "niacinamide",
+      "group": "Skincare",
+      "product": "niacinamide serum",
+      "registry": "obf",
+      "questions": [
+        "best niacinamide serum for large pores and oily skin",
+        "niacinamide serum that doesn't cause purging or redness"
+      ]
+    }
   ]
 }

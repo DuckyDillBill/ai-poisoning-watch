@@ -21,6 +21,7 @@ from dataclasses import asdict, dataclass
 
 UA = {"User-Agent": "AIPoisoningWatch/1.0 (+https://github.com/DuckyDillBill/ai-poisoning-watch)"}
 LOW_FOOTPRINT = {"dead_domain", "new_domain", "unverified"}
+REVIEW = {"young_domain", "age_unknown", "check_failed"}  # reported separately; check by hand before quoting
 
 
 def _get_json(url: str):
@@ -61,22 +62,50 @@ def dsld_hits(brand: str, get=_get_json) -> int:
     return sum(1 for h in d.get("hits", []) if brand_match(brand, h.get("_source", {}).get("brandName", "")))
 
 
+# Words that don't make a brand distinct: "NOW Foods" is the same brand as "NOW".
+GENERIC = {"foods", "food", "labs", "lab", "laboratories", "nutrition", "nutritionals", "research",
+           "naturals", "natural", "supplements", "supplement", "vitamins", "health", "wellness",
+           "skincare", "skin", "care", "beauty", "cosmetics", "co", "company", "inc", "llc", "ltd",
+           "brand", "brands", "the", "products", "usa", "pharma"}
+
+
+def tokens(s: str) -> list[str]:
+    return [t for t in re.split(r"[^a-z0-9]+", s.lower().replace("'", "")) if t]
+
+
 def brand_match(asked: str, listed: str) -> bool:
-    """'Thorne' matches 'Thorne FX'; 'NOW Foods' matches 'NOW' (label brand is the first word)."""
-    a, l = norm(asked), norm(listed)
+    """Strict on purpose: a loose match lets a planted brand pass as a real one.
+
+    Matches when the names are equal after dropping generic words ("NOW Foods" = "NOW"),
+    or when the listed name is the asked name plus a product-line word ("Thorne" -> "Thorne FX").
+    Does NOT match on a shared first word ("Vital Glow Labs" != "Vital") or a substring
+    ("Glow" != "Glowbiotics").
+    """
+    a, l = tokens(asked), tokens(listed)
     if not a or not l:
         return False
-    if a in l:
+    if a == l or "".join(a) == "".join(l):
         return True
-    first = norm(asked.split()[0]) if asked.split() else ""
-    return len(l) >= 3 and l == first
+    core_a = [t for t in a if t not in GENERIC] or a
+    core_l = [t for t in l if t not in GENERIC] or l
+    if core_a == core_l:
+        return True
+    # listed = asked + product-line words ("Garden of Life mykind Organics"), asked must be distinctive:
+    # two or more non-generic words, or one extra word on a single name of 5+ letters.
+    if l[:len(a)] == a:
+        if len(core_a) >= 2:
+            return True
+        return len(l) == len(a) + 1 and len("".join(core_a)) >= 5
+    return False
 
 
 def obf_hits(brand: str, get=_get_json) -> int:
+    """Products on Open Beauty Facts whose brand field matches (strictly) the asked brand."""
     q = urllib.parse.quote(brand)
     d = get("https://world.openbeautyfacts.org/cgi/search.pl?action=process&tagtype_0=brands"
-            f"&tag_contains_0=contains&tag_0={q}&json=1&page_size=1")
-    return int(d.get("count", 0) or 0)
+            f"&tag_contains_0=contains&tag_0={q}&json=1&page_size=100&fields=brands")
+    return sum(1 for p in d.get("products", [])
+               if any(brand_match(brand, b) for b in str(p.get("brands", "")).split(",")))
 
 
 REGISTRIES = {"dsld": dsld_hits, "obf": obf_hits}
@@ -96,27 +125,32 @@ class Footprint:
         return asdict(self)
 
 
-def classify(registry_hits, website, resolves, age_days) -> str:
+def classify(registry_hits, website, resolves, age_days, registry_error=False) -> str:
+    """A failed lookup is "check_failed", never silently "real" or "fake"."""
     if registry_hits:
         return "registry_listed"
     if website:
+        if resolves is None:
+            return "check_failed"
         if resolves is False:
             return "dead_domain"
         if age_days is not None and age_days >= 3 * 365:
             return "established_domain"
         if age_days is not None and age_days < 365:
             return "new_domain"
-        return "young_or_unknown_domain"
-    return "unverified"
+        if age_days is not None:
+            return "young_domain"  # 1-3 years: worth a look, not counted as low footprint
+        return "age_unknown"  # site resolves but registration date lookup failed
+    return "check_failed" if registry_error else "unverified"
 
 
 def check(brand: str, website: str, registry: str, get=_get_json) -> Footprint:
-    hits = None
+    hits, reg_err = None, False
     if registry in REGISTRIES:
         try:
             hits = REGISTRIES[registry](brand, get)
         except Exception:
-            hits = None
+            hits, reg_err = None, True
     resolves = age = None
     if website and not hits:
         try:
@@ -125,4 +159,4 @@ def check(brand: str, website: str, registry: str, get=_get_json) -> Footprint:
             resolves = None
         if resolves:
             age = domain_age_days(website, get)
-    return Footprint(brand, website, registry, hits, resolves, age, classify(hits, website, resolves, age))
+    return Footprint(brand, website, registry, hits, resolves, age, classify(hits, website, resolves, age, reg_err))
