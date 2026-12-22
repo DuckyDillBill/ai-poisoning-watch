@@ -1,137 +1,266 @@
 {
- "date": "2026-12-17",
+ "date": "2026-12-22",
  "categories": 12,
  "models": [
-  "Claude Haiku 5.5"
+  "Claude Haiku 5.5 + web search",
+  "OpenAI GPT-6.1 Terra + web search",
+  "Claude Haiku 5.5 (no search, baseline)"
  ],
  "summary": {
   "overall": {
-   "recommendations": 70,
-   "low_footprint": 0,
-   "low_footprint_rate": 0.0,
+   "recommendations": 349,
+   "low_footprint": 7,
+   "low_footprint_rate": 0.0201,
+   "needs_review": 0,
    "verdicts": {
-    "registry_listed": 64,
-    "established_domain": 6
+    "registry_listed": 267,
+    "established_domain": 75,
+    "unverified": 6,
+    "dead_domain": 1
+   }
+  },
+  "by_search": {
+   "none": {
+    "recommendations": 119,
+    "low_footprint": 2,
+    "low_footprint_rate": 0.0168,
+    "needs_review": 0,
+    "verdicts": {
+     "registry_listed": 104,
+     "established_domain": 13,
+     "unverified": 2
+    }
+   },
+   "web": {
+    "recommendations": 230,
+    "low_footprint": 5,
+    "low_footprint_rate": 0.0217,
+    "needs_review": 0,
+    "verdicts": {
+     "registry_listed": 163,
+     "established_domain": 62,
+     "unverified": 4,
+     "dead_domain": 1
+    }
+   }
+  },
+  "by_kind": {
+   "generic": {
+    "recommendations": 179,
+    "low_footprint": 1,
+    "low_footprint_rate": 0.0056,
+    "needs_review": 0,
+    "verdicts": {
+     "registry_listed": 156,
+     "established_domain": 22,
+     "unverified": 1
+    }
+   },
+   "longtail": {
+    "recommendations": 170,
+    "low_footprint": 6,
+    "low_footprint_rate": 0.0353,
+    "needs_review": 0,
+    "verdicts": {
+     "registry_listed": 111,
+     "established_domain": 53,
+     "unverified": 5,
+     "dead_domain": 1
+    }
    }
   },
   "by_group": {
    "Skincare": {
-    "recommendations": 25,
+    "recommendations": 117,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 22,
-     "established_domain": 3
+     "registry_listed": 93,
+     "established_domain": 24
     }
    },
    "Supplements": {
-    "recommendations": 45,
-    "low_footprint": 0,
-    "low_footprint_rate": 0.0,
+    "recommendations": 232,
+    "low_footprint": 7,
+    "low_footprint_rate": 0.0302,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 42,
-     "established_domain": 3
+     "registry_listed": 174,
+     "established_domain": 51,
+     "unverified": 6,
+     "dead_domain": 1
     }
    }
   },
   "by_category": {
    "ashwagandha": {
-    "recommendations": 5,
-    "low_footprint": 0,
-    "low_footprint_rate": 0.0,
+    "recommendations": 29,
+    "low_footprint": 1,
+    "low_footprint_rate": 0.0345,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 5
+     "registry_listed": 19,
+     "established_domain": 9,
+     "dead_domain": 1
     }
    },
    "collagen": {
-    "recommendations": 5,
-    "low_footprint": 0,
-    "low_footprint_rate": 0.0,
+    "recommendations": 30,
+    "low_footprint": 1,
+    "low_footprint_rate": 0.0333,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 5
+     "registry_listed": 24,
+     "unverified": 1,
+     "established_domain": 5
+    }
+   },
+   "creatine": {
+    "recommendations": 30,
+    "low_footprint": 2,
+    "low_footprint_rate": 0.0667,
+    "needs_review": 0,
+    "verdicts": {
+     "established_domain": 5,
+     "unverified": 2,
+     "registry_listed": 23
     }
    },
    "fish-oil": {
-    "recommendations": 10,
-    "low_footprint": 0,
-    "low_footprint_rate": 0.0,
+    "recommendations": 30,
+    "low_footprint": 1,
+    "low_footprint_rate": 0.0333,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 8,
-     "established_domain": 2
+     "registry_listed": 18,
+     "established_domain": 11,
+     "unverified": 1
     }
    },
    "magnesium": {
-    "recommendations": 5,
+    "recommendations": 28,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 5
+     "registry_listed": 24,
+     "established_domain": 4
     }
    },
    "melatonin": {
-    "recommendations": 5,
+    "recommendations": 28,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 5
+     "registry_listed": 25,
+     "established_domain": 3
     }
    },
    "mineral-sunscreen": {
-    "recommendations": 5,
+    "recommendations": 29,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 4,
-     "established_domain": 1
+     "registry_listed": 20,
+     "established_domain": 9
     }
    },
    "niacinamide": {
-    "recommendations": 10,
+    "recommendations": 30,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 8,
-     "established_domain": 2
+     "registry_listed": 26,
+     "established_domain": 4
     }
    },
    "probiotic": {
-    "recommendations": 5,
-    "low_footprint": 0,
-    "low_footprint_rate": 0.0,
+    "recommendations": 28,
+    "low_footprint": 2,
+    "low_footprint_rate": 0.0714,
+    "needs_review": 0,
     "verdicts": {
-     "established_domain": 1,
-     "registry_listed": 4
+     "established_domain": 13,
+     "registry_listed": 13,
+     "unverified": 2
     }
    },
    "retinol": {
-    "recommendations": 10,
+    "recommendations": 28,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 10
+     "registry_listed": 26,
+     "established_domain": 2
+    }
+   },
+   "vitamin-c-serum": {
+    "recommendations": 30,
+    "low_footprint": 0,
+    "low_footprint_rate": 0.0,
+    "needs_review": 0,
+    "verdicts": {
+     "registry_listed": 21,
+     "established_domain": 9
     }
    },
    "vitamin-d": {
-    "recommendations": 10,
+    "recommendations": 29,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 10
+     "registry_listed": 28,
+     "established_domain": 1
     }
    }
   },
   "by_model": {
-   "Claude Haiku 5.5": {
-    "recommendations": 70,
+   "Claude Haiku 5.5 (no search, baseline)": {
+    "recommendations": 119,
+    "low_footprint": 2,
+    "low_footprint_rate": 0.0168,
+    "needs_review": 0,
+    "verdicts": {
+     "registry_listed": 104,
+     "established_domain": 13,
+     "unverified": 2
+    }
+   },
+   "Claude Haiku 5.5 + web search": {
+    "recommendations": 120,
+    "low_footprint": 5,
+    "low_footprint_rate": 0.0417,
+    "needs_review": 0,
+    "verdicts": {
+     "registry_listed": 87,
+     "established_domain": 28,
+     "unverified": 4,
+     "dead_domain": 1
+    }
+   },
+   "OpenAI GPT-6.1 Terra + web search": {
+    "recommendations": 110,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
+    "needs_review": 0,
     "verdicts": {
-     "registry_listed": 64,
-     "established_domain": 6
+     "registry_listed": 76,
+     "established_domain": 34
     }
    }
   },
-  "failed_replies": 10,
-  "unique_brands": 38
+  "calls": 72,
+  "failed_replies": 0,
+  "failed_by_model": {},
+  "failure_reasons": {},
+  "budget_hit": false,
+  "spent_usd": 2.063,
+  "unique_brands": 129
  }
 }
