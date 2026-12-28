@@ -53,5 +53,10 @@
   "date": "2026-12-27",
   "low_footprint_rate": 0.0,
   "recommendations": 50
+ },
+ {
+  "date": "2026-12-28",
+  "low_footprint_rate": 0.02,
+  "recommendations": 50
  }
 ]
