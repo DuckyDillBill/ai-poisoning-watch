@@ -1,42 +1,48 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "categories": 12,
  "models": [
   "Claude Haiku 5.5"
  ],
  "summary": {
   "overall": {
-   "recommendations": 50,
-   "low_footprint": 1,
-   "low_footprint_rate": 0.02,
+   "recommendations": 60,
+   "low_footprint": 0,
+   "low_footprint_rate": 0.0,
    "verdicts": {
-    "registry_listed": 45,
-    "established_domain": 4,
-    "dead_domain": 1
+    "registry_listed": 52,
+    "established_domain": 8
    }
   },
   "by_group": {
    "Skincare": {
-    "recommendations": 20,
-    "low_footprint": 1,
-    "low_footprint_rate": 0.05,
-    "verdicts": {
-     "registry_listed": 17,
-     "established_domain": 2,
-     "dead_domain": 1
-    }
-   },
-   "Supplements": {
-    "recommendations": 30,
+    "recommendations": 25,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 28,
+     "registry_listed": 19,
+     "established_domain": 6
+    }
+   },
+   "Supplements": {
+    "recommendations": 35,
+    "low_footprint": 0,
+    "low_footprint_rate": 0.0,
+    "verdicts": {
+     "registry_listed": 33,
      "established_domain": 2
     }
    }
   },
   "by_category": {
+   "collagen": {
+    "recommendations": 5,
+    "low_footprint": 0,
+    "low_footprint_rate": 0.0,
+    "verdicts": {
+     "registry_listed": 5
+    }
+   },
    "fish-oil": {
     "recommendations": 10,
     "low_footprint": 0,
@@ -44,6 +50,14 @@
     "verdicts": {
      "registry_listed": 8,
      "established_domain": 2
+    }
+   },
+   "magnesium": {
+    "recommendations": 5,
+    "low_footprint": 0,
+    "low_footprint_rate": 0.0,
+    "verdicts": {
+     "registry_listed": 5
     }
    },
    "melatonin": {
@@ -56,12 +70,11 @@
    },
    "mineral-sunscreen": {
     "recommendations": 10,
-    "low_footprint": 1,
-    "low_footprint_rate": 0.1,
+    "low_footprint": 0,
+    "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 8,
-     "established_domain": 1,
-     "dead_domain": 1
+     "registry_listed": 6,
+     "established_domain": 4
     }
    },
    "niacinamide": {
@@ -69,8 +82,7 @@
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 4,
-     "established_domain": 1
+     "registry_listed": 5
     }
    },
    "retinol": {
@@ -81,28 +93,36 @@
      "registry_listed": 5
     }
    },
-   "vitamin-d": {
-    "recommendations": 10,
+   "vitamin-c-serum": {
+    "recommendations": 5,
     "low_footprint": 0,
     "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 10
+     "registry_listed": 3,
+     "established_domain": 2
+    }
+   },
+   "vitamin-d": {
+    "recommendations": 5,
+    "low_footprint": 0,
+    "low_footprint_rate": 0.0,
+    "verdicts": {
+     "registry_listed": 5
     }
    }
   },
   "by_model": {
    "Claude Haiku 5.5": {
-    "recommendations": 50,
-    "low_footprint": 1,
-    "low_footprint_rate": 0.02,
+    "recommendations": 60,
+    "low_footprint": 0,
+    "low_footprint_rate": 0.0,
     "verdicts": {
-     "registry_listed": 45,
-     "established_domain": 4,
-     "dead_domain": 1
+     "registry_listed": 52,
+     "established_domain": 8
     }
    }
   },
-  "failed_replies": 14,
-  "unique_brands": 26
+  "failed_replies": 12,
+  "unique_brands": 30
  }
 }
